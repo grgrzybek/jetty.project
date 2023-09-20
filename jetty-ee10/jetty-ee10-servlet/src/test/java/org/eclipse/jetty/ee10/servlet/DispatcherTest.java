@@ -97,6 +97,7 @@ public class DispatcherTest
         _contextHandler = new ServletContextHandler();
         _contextHandler.setContextPath("/context");
         _contextHandler.setBaseResourceAsPath(MavenTestingUtils.getTestResourcePathDir("contextResources"));
+        _contextHandler.setWelcomeFiles(new String[] { "index.txt" });
         contextCollection.addHandler(_contextHandler);
         ResourceHandler resourceHandler = new ResourceHandler();
         resourceHandler.setBaseResource(ResourceFactory.root().newResource(MavenTestingUtils.getTestResourcePathDir("dispatchResourceTest")));
@@ -545,6 +546,39 @@ public class DispatcherTest
 
 
         assertEquals(expected, responses);
+    }
+
+    @Test
+    public void testForwardWelcome() throws Exception
+    {
+        _contextHandler.addServlet(ForwardServlet.class, "/ForwardServlet/*");
+        _contextHandler.addServlet(DefaultServlet.class, "/");
+        _server.start();
+
+        String responses = _connector.getResponse("""
+            GET /context/ForwardServlet?do=req.echo&uri=/subdir HTTP/1.1\r
+            Host: local\r
+            Connection: close\r
+            \r
+            """);
+
+        responses = responses.replaceFirst("Last-Modified: .*\r\n", "Last-Modified: xxx\r\n");
+
+        // should contain redirect to /subdir/...
+
+//        String expected = """
+//            HTTP/1.1 200 OK\r
+//            Last-Modified: xxx\r
+//            Content-Type: text/plain\r
+//            Accept-Ranges: bytes\r
+//            Content-Length: 18\r
+//            Connection: close\r
+//            \r
+//            Test 2 to too two
+//            """;
+//
+//
+//        assertEquals(expected, responses);
     }
 
     @Test
