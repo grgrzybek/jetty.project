@@ -770,6 +770,47 @@ public class DispatcherTest
     }
 
     @Test
+    public void testServletIncludeWelcome() throws Exception
+    {
+        _contextHandler.setWelcomeFiles(new String[] { "index.x" });
+        _contextHandler.addServlet(DispatchServletServlet.class, "/dispatch/*");
+        _contextHandler.addServlet(DefaultServlet.class, "/r/*");
+        _contextHandler.addServlet(RogerThatServlet.class, "*.x");
+
+        // direct include
+        String rawResponse = _connector.getResponse("""
+            GET /context/dispatch/test?include=/index.x HTTP/1.0\r
+            Host: localhost\r
+            Connection: close\r
+            \r
+            """);
+
+        String expected = """
+            HTTP/1.1 200 OK\r
+            Content-Length: 11\r
+            \r
+            Roger That!""";
+
+        assertEquals(expected, rawResponse);
+
+        // include through welcome file based on servlet mapping
+        rawResponse = _connector.getResponse("""
+            GET /context/dispatch/test?include=/r/ HTTP/1.0\r
+            Host: localhost\r
+            Connection: close\r
+            \r
+            """);
+
+        expected = """
+            HTTP/1.1 200 OK\r
+            Content-Length: 11\r
+            \r
+            Roger That!""";
+
+        assertEquals(expected, rawResponse);
+    }
+
+    @Test
     public void testWorkingResourceHandler() throws Exception
     {
         String rawResponse = _connector.getResponse("""
