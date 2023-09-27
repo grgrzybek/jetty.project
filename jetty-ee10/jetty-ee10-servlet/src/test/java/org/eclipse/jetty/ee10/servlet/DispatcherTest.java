@@ -419,6 +419,10 @@ public class DispatcherTest
         _contextHandler.addServlet(DispatchServletServlet.class, "/dispatch/*");
         ServletHolder defaultHolder = _contextHandler.addServlet(DefaultServlet.class, "/");
         defaultHolder.setInitParameter("welcomeServlets", "true");
+        defaultHolder.setInitParameter("dirAllowed", "false");
+        ServletHolder defaultHolder2 = _contextHandler.addServlet(DefaultServlet.class, "/r/*");
+        defaultHolder2.setInitParameter("welcomeServlets", "true");
+        defaultHolder2.setInitParameter("dirAllowed", "false");
         _contextHandler.addServlet(RogerThatServlet.class, "*.x");
         _server.start();
 
